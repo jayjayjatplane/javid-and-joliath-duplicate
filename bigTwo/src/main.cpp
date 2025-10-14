@@ -3,63 +3,9 @@
 #include <algorithm>
 #include <random>
 #include <ctime>
+#include "../include/Card.h"
 
 using namespace std;
-
-// how to represent card. can change this into a class if needed. struct is simple for now
-struct Card
-{
-    int digit; // 3–15 (3..10, 11=J, 12=Q, 13=K, 14=A, 15=2)
-    int suit;  // 0=♣, 1=♦, 2=♥, 3=♠
-};
-
-// helper to display digit as text
-string digitToString(int digit)
-{
-    if (digit <= 10)
-    {
-        return to_string(digit);
-    }
-    switch (digit)
-    {
-    case 11:
-        return "J";
-    case 12:
-        return "Q";
-    case 13:
-        return "K";
-    case 14:
-        return "A";
-    case 15:
-        return "2";
-    default:
-        return "?";
-    }
-}
-
-// helper to display suit from number
-string suitToString(int suit)
-{
-    switch (suit)
-    {
-    case 0:
-        return "♣";
-    case 1:
-        return "♦";
-    case 2:
-        return "♥";
-    case 3:
-        return "♠";
-    default:
-        return "?";
-    }
-}
-
-// display a card
-string cardToString(Card &c)
-{
-    return digitToString(c.digit) + suitToString(c.suit);
-}
 
 // create a deck
 vector<Card> createDeck()
@@ -103,11 +49,9 @@ void shuffleDeck(vector<Card> &deck)
 }
 
 // sort hand by digit then suit
-bool cardCompare(const Card &a, const Card &b)
+bool cardCompare(Card &a, Card &b)
 {
-    if (a.digit == b.digit)
-        return a.suit < b.suit;
-    return a.digit < b.digit;
+    return a.isLessThan(b);
 }
 
 // print hands (probably make it better)
@@ -115,10 +59,17 @@ void printHands(vector<vector<Card>> &hands)
 {
     for (int i = 0; i < 4; i++)
     {
+        // Sort each player's hand
         sort(hands[i].begin(), hands[i].end(), cardCompare);
+
         cout << "Player " << i + 1 << ": ";
+
+        // Display the sorted cards
         for (auto &c : hands[i])
-            cout << cardToString(c) << " ";
+        {
+            cout << c.cardToString() << " ";
+        }
+
         cout << "\n";
     }
 }
