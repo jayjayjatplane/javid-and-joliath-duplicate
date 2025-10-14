@@ -9,18 +9,18 @@ using namespace std;
 // how to represent card. can change this into a class if needed. struct is simple for now
 struct Card
 {
-    int rank; // 3–15 (3..10, 11=J, 12=Q, 13=K, 14=A, 15=2)
-    int suit; // 0=♣, 1=♦, 2=♥, 3=♠
+    int digit; // 3–15 (3..10, 11=J, 12=Q, 13=K, 14=A, 15=2)
+    int suit;  // 0=♣, 1=♦, 2=♥, 3=♠
 };
 
-// helper to display rank as text
-string rankToString(int rank)
+// helper to display digit as text
+string digitToString(int digit)
 {
-    if (rank <= 10)
+    if (digit <= 10)
     {
-        return to_string(rank);
+        return to_string(digit);
     }
-    switch (rank)
+    switch (digit)
     {
     case 11:
         return "J";
@@ -37,7 +37,7 @@ string rankToString(int rank)
     }
 }
 
-// helper to display suit as symbol
+// helper to display suit from number
 string suitToString(int suit)
 {
     switch (suit)
@@ -58,18 +58,18 @@ string suitToString(int suit)
 // display a card
 string cardToString(Card &c)
 {
-    return rankToString(c.rank) + suitToString(c.suit);
+    return digitToString(c.digit) + suitToString(c.suit);
 }
 
 // create a deck
 vector<Card> createDeck()
 {
     vector<Card> deck;
-    for (int rank = 3; rank <= 15; rank++)
+    for (int digit = 3; digit <= 15; digit++)
     {
         for (int suit = 0; suit < 4; suit++)
         {
-            deck.push_back({rank, suit});
+            deck.push_back({digit, suit});
         }
     }
     return deck;
@@ -102,12 +102,12 @@ void shuffleDeck(vector<Card> &deck)
     shuffle(deck.begin(), deck.end(), g);
 }
 
-// sort hand by rank then suit
+// sort hand by digit then suit
 bool cardCompare(const Card &a, const Card &b)
 {
-    if (a.rank == b.rank)
+    if (a.digit == b.digit)
         return a.suit < b.suit;
-    return a.rank < b.rank;
+    return a.digit < b.digit;
 }
 
 // print hands (probably make it better)
