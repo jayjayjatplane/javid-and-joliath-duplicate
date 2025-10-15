@@ -4,6 +4,7 @@
 #include <random>
 #include <ctime>
 #include "../include/Card.h"
+#include "../include/Player.h"
 
 using namespace std;
 
@@ -74,66 +75,18 @@ void printHands(vector<vector<Card>> &hands)
     }
 }
 
-// print single hand
-void printHand(vector<Card> &hand)
-{
-    for (Card &card : hand)
-        cout << card.cardToString() << " ";
-    cout << endl;
-}
-
-// function to sort by pairs
-void sortByPairs(vector<Card> playerHand)
-{
-}
-
-// function to sort by triples
-void sortByTriples(vector<Card> playerHand)
-{
-}
-
-// function to sort by straight
-void sortByStraights(vector<Card> playerHand)
-{
-}
-
-// function to sort by flush
-void sortByFlushes(vector<Card> playerHand)
-{
-}
-
-// function to sort by full house
-void sortByFullHouses(vector<Card> playerHand)
-{
-}
-
-// function to sort by straight flush
-void sortByStraightFlushes(vector<Card> playerHand)
-{
-}
-
 int main()
 {
     // initialise game deck
     vector<Card> deck = createDeck();
     shuffleDeck(deck);
-    vector<vector<Card>> hands = deal(deck);
+    vector<vector<Card>> hands = deal(deck); // vector of all hands
 
     // how to get player and their hand. we are player 1 at index 0
-    vector<Card> player1 = hands[0];
-    sortByPairs(player1);
-    printHand(player1);
-    sortByTriples(player1);
-    printHand(player1);
-    sortByStraights(player1);
-    printHand(player1);
-    sortByFlushes(player1);
-    printHand(player1);
-    sortByFullHouses(player1);
-    printHand(player1);
-    sortByStraightFlushes(player1);
-    printHand(player1);
+    Player player1(hands[0]);
+    player1.sortHand();
+    player1.printHand();
 
-    // printHands(hands);
+    printHands(hands);
     return 0;
 }

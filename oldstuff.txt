@@ -133,3 +133,15 @@ int main()
     printHands(hands);
     return 0;
 }
+
+
+
+// print single hand
+void printHand(vector<Card> &hand)
+{
+    for (Card &card : hand)
+    {
+        cout << card.cardToString() << " ";
+    }
+    cout << endl;
+}
