@@ -114,15 +114,26 @@ void sortByStraightFlushes(vector<Card> playerHand)
 
 int main()
 {
+    // initialise game deck
     vector<Card> deck = createDeck();
     shuffleDeck(deck);
-
     vector<vector<Card>> hands = deal(deck);
 
-    // how to get player and their hand.
+    // how to get player and their hand. we are player 1 at index 0
     vector<Card> player1 = hands[0];
+    sortByPairs(player1);
+    printHand(player1);
+    sortByTriples(player1);
+    printHand(player1);
+    sortByStraights(player1);
+    printHand(player1);
+    sortByFlushes(player1);
+    printHand(player1);
+    sortByFullHouses(player1);
+    printHand(player1);
+    sortByStraightFlushes(player1);
     printHand(player1);
 
-    printHands(hands);
+    // printHands(hands);
     return 0;
 }
