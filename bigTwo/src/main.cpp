@@ -74,12 +74,54 @@ void printHands(vector<vector<Card>> &hands)
     }
 }
 
+// print single hand
+void printHand(vector<Card> &hand)
+{
+    for (Card &card : hand)
+        cout << card.cardToString() << " ";
+    cout << endl;
+}
+
+// function to sort by pairs
+void sortByPairs(vector<Card> playerHand)
+{
+}
+
+// function to sort by triples
+void sortByTriples(vector<Card> playerHand)
+{
+}
+
+// function to sort by straight
+void sortByStraights(vector<Card> playerHand)
+{
+}
+
+// function to sort by flush
+void sortByFlushes(vector<Card> playerHand)
+{
+}
+
+// function to sort by full house
+void sortByFullHouses(vector<Card> playerHand)
+{
+}
+
+// function to sort by straight flush
+void sortByStraightFlushes(vector<Card> playerHand)
+{
+}
+
 int main()
 {
     vector<Card> deck = createDeck();
     shuffleDeck(deck);
 
     vector<vector<Card>> hands = deal(deck);
+
+    // how to get player and their hand.
+    vector<Card> player1 = hands[0];
+    printHand(player1);
 
     printHands(hands);
     return 0;
