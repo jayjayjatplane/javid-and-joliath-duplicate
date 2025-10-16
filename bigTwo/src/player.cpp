@@ -38,11 +38,72 @@ void Player::clearHand() {}
 
 // counters
 
-int Player::countPairs() { return 0; }
+int Player::countPairs()
+{
+    sortHand();
+    int pairs = 0;
+    int count = 1;
 
-int Player::countTriples() { return 0; }
+    for (size_t i = 1; i <= hand.size(); ++i)
+    {
+        if (i < hand.size() && hand[i].getDigit() == hand[i - 1].getDigit())
+        {
+            count++;
+        }
+        else
+        {
+            pairs += (count * (count - 1)) / 2;
+            count = 1;
+        }
+    }
 
-int Player::countFlushes() { return 0; }
+    return pairs;
+}
+
+int Player::countTriples()
+{
+    sortHand();
+    int triples = 0;
+    int count = 1;
+
+    for (size_t i = 1; i <= hand.size(); ++i)
+    {
+        if (i < hand.size() && hand[i].getDigit() == hand[i - 1].getDigit())
+        {
+            count++;
+        }
+        else
+        {
+            // number of 3-card combinations from this rank
+            triples += (count * (count - 1) * (count - 2)) / 6;
+            count = 1;
+        }
+    }
+
+    return triples;
+}
+
+int Player::countFlushes()
+{
+    int suitCount[4] = {0, 0, 0, 0}; // index 0=♣, 1=♦, 2=♥, 3=♠
+
+    for (size_t i = 0; i < hand.size(); ++i)
+    {
+        int s = hand[i].getSuit();
+        suitCount[s]++;
+    }
+
+    int flushes = 0;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        int c = suitCount[i];
+        if (c >= 5)
+            flushes += (c * (c - 1) * (c - 2) * (c - 3) * (c - 4)) / 120; // C(c,5)
+    }
+
+    return flushes;
+}
 
 int Player::countStraights() { return 0; }
 

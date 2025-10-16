@@ -19,18 +19,14 @@ private:
     int numFlushes;
     int numStraights;
 
-    // helper data structures
-    std::map<int, int> rankCount;  // e.g. 3:2 means two 3s
-    std::map<char, int> suitCount; // e.g. 'H':5 means 5 hearts
-
 public:
     Player();
     Player(std::vector<Card> &initialHand);
 
     // --- Core functionality ---
-    void sortHand();    // sort cards by rank/suit
+    void sortHand();
     void analyseHand(); // fill in rank/suit counts and find combos
-    void clearHand();   // reset for reuse
+    void clearHand();
 
     // counts
     int countPairs();

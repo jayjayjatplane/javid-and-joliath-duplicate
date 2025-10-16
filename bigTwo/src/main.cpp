@@ -86,7 +86,12 @@ int main()
     Player player1(hands[0]);
     player1.sortHand();
     player1.printHand();
-
-    printHands(hands);
+    int numPairs = player1.countPairs();
+    int numTriples = player1.countTriples();
+    int numFlushes = player1.countFlushes();
+    cout << "Pairs: " << numPairs << endl;
+    cout << "Triples: " << numTriples << endl;
+    cout << "Flushes: " << numFlushes << endl;
+    // printHands(hands);
     return 0;
 }
