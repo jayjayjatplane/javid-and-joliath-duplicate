@@ -33,19 +33,20 @@ vector<vector<Card>> deal(vector<Card> &deck)
     return hands;
 }
 
-// for testing
-void shuffleDeckFixed(vector<Card> &deck)
-{
-    // Use a fixed seed so shuffle order never changes
-    mt19937 g(42); // you can pick any integer seed
-    shuffle(deck.begin(), deck.end(), g);
-}
-
 // shuffle deck, uses Mersenne Twister (mt19937) and time to create random
 void shuffleDeck(vector<Card> &deck)
 {
     unsigned seed = static_cast<unsigned>(time(0));
     mt19937 g(seed);
+    shuffle(deck.begin(), deck.end(), g);
+}
+
+// dont need for final --------------------------------------------------------------------------------------------------
+// for testing
+void shuffleDeckFixed(vector<Card> &deck)
+{
+    // Use a fixed seed so shuffle order never changes
+    mt19937 g(42); // you can pick any integer seed
     shuffle(deck.begin(), deck.end(), g);
 }
 
@@ -74,6 +75,7 @@ void printHands(vector<vector<Card>> &hands)
         cout << "\n";
     }
 }
+// dont need for final --------------------------------------------------------------------------------------------------
 
 int main()
 {
