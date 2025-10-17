@@ -105,7 +105,48 @@ int Player::countFlushes()
     return flushes;
 }
 
-int Player::countStraights() { return 0; }
+int Player::countStraights()
+{
+    sortHand(); // sort by rank
+
+    // Step 1: make arrays for rank counts
+    int rankCount[13] = {0}; // 13 possible ranks (3,4,5,...,K,A,2)
+
+    // count how many of each rank you have
+    for (int i = 0; i < hand.size(); i++)
+    {
+        int r = hand[i].getDigit();
+        if (r == 12)
+            continue; // skip 2s (Big Two rule)
+        rankCount[r]++;
+    }
+
+    int straights = 0;
+
+    // Step 2: check all possible 5-card runs
+    for (int start = 0; start <= 8; start++)
+    {
+        bool valid = true;
+        int product = 1;
+
+        for (int j = 0; j < 5; j++)
+        {
+            if (rankCount[start + j] == 0)
+            {
+                valid = false;
+                break;
+            }
+            product *= rankCount[start + j];
+        }
+
+        if (valid)
+        {
+            straights += product;
+        }
+    }
+
+    return straights;
+}
 
 // output/display
 

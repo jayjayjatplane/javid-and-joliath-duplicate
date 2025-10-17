@@ -94,6 +94,10 @@ int main()
     cout << "Pairs: " << numPairs << endl;
     cout << "Triples: " << numTriples << endl;
     cout << "Flushes: " << numFlushes << endl;
+
+    int numStraights = player1.countStraights();
+    cout << "Straights: " << numStraights << endl;
+
     // printHands(hands);
     return 0;
 }
