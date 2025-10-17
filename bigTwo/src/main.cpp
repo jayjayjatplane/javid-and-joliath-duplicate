@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <random>
 #include <ctime>
-#include "../include/Card.h"
-#include "../include/Player.h"
+#include "../include/card.h"
+#include "../include/player.h"
 
 using namespace std;
 

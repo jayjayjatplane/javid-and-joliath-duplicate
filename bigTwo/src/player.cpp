@@ -4,8 +4,8 @@
 #include <algorithm>
 #include <map>
 
-#include "Player.h"
-#include "Card.h"
+#include "player.h"
+#include "card.h"
 
 Player::Player()
 {

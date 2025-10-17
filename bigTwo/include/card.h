@@ -1,3 +1,4 @@
+// VISAC
 #ifndef CARD_H
 #define CARD_H
 
@@ -6,26 +7,28 @@
 #include <string>
 #include <algorithm>
 
+using namespace std;
+
 class Card
 {
 private:
-    int digit; // 3–15 (3..10, 11=J, 12=Q, 13=K, 14=A, 15=2)
-    int suit;  // 0=♣, 1=♦, 2=♥, 3=♠
+    int digit;
+    int suit;
+
 public:
     Card();
     Card(int d, int s);
-    int getDigit();
-    int getSuit();
+
+    int getDigit() const;
+    int getSuit() const;
     void setDigit(int d);
     void setSuit(int s);
 
-    // display card info
-    std::string digitToString(int digit);
-    std::string suitToString(int suit);
-    std::string cardToString();
+    string digitToString(int d) const;
+    string suitToString(int s) const;
+    string cardToString() const;
 
-    // Simple comparison helper
-    bool isLessThan(const Card &other);
+    bool isLessThan(const Card &other) const;
 };
 
 #endif

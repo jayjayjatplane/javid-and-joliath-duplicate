@@ -1,70 +1,88 @@
-#include <iostream>
+// VISAC
 #include <vector>
+#include <iostream>
 #include <string>
 #include <algorithm>
-
 #include "Card.h"
+
+using namespace std;
 
 Card::Card() : digit(0), suit(0) {}
 Card::Card(int d, int s) : digit(d), suit(s) {}
 
-int Card::getDigit() { return digit; }
-int Card::getSuit() { return suit; }
+int Card::getDigit() const { return digit; }
+int Card::getSuit() const { return suit; }
 void Card::setDigit(int d) { digit = d; }
 void Card::setSuit(int s) { suit = s; }
 
 // helper to display digit as text
-std::string Card::digitToString(int digit)
+string Card::digitToString(int d) const
 {
-    if (digit <= 10)
+    if (d <= 10)
     {
-        return std::to_string(digit);
+        string out = to_string(d);
+        return out;
     }
-    switch (digit)
+    string out = "?";
+    if (d == 11)
     {
-    case 11:
-        return "J";
-    case 12:
-        return "Q";
-    case 13:
-        return "K";
-    case 14:
-        return "A";
-    case 15:
-        return "2";
-    default:
-        return "?";
+        out = "J";
     }
+    if (d == 12)
+    {
+        out = "Q";
+    }
+    if (d == 13)
+    {
+        out = "K";
+    }
+    if (d == 14)
+    {
+        out = "A";
+    }
+    if (d == 15)
+    {
+        out = "2";
+    }
+    return out;
 }
 
 // helper to display suit from number
-std::string Card::suitToString(int suit)
+string Card::suitToString(int s) const
 {
-    switch (suit)
+    string out = "?";
+    if (s == 0)
     {
-    case 0:
-        return "♣";
-    case 1:
-        return "♦";
-    case 2:
-        return "♥";
-    case 3:
-        return "♠";
-    default:
-        return "?";
+        out = "♣";
     }
+    if (s == 1)
+    {
+        out = "♦";
+    }
+    if (s == 2)
+    {
+        out = "♥";
+    }
+    if (s == 3)
+    {
+        out = "♠";
+    }
+    return out;
 }
 
-std::string Card::cardToString()
+string Card::cardToString() const
 {
-    return digitToString(digit) + suitToString(suit);
+    string out = digitToString(digit) + suitToString(suit);
+    return out;
 }
 
-bool Card::isLessThan(const Card &other)
+bool Card::isLessThan(const Card &other) const
 {
-    if (digit == other.digit)
+    if (digit == other.getDigit())
     {
-        return suit < other.suit;
+        bool res = suit < other.getSuit();
+        return res;
     }
-    return digit < other.digit;
+    bool res = digit < other.getDigit();
+    return res;
 }
