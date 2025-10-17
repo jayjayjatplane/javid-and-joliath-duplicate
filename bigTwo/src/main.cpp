@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <random>
 #include <ctime>
+#include <set>
 #include "../include/Card.h"
 #include "../include/Player.h"
 
@@ -41,63 +42,22 @@ void shuffleDeck(vector<Card> &deck)
     shuffle(deck.begin(), deck.end(), g);
 }
 
-// dont need for final --------------------------------------------------------------------------------------------------
-// for testing
-void shuffleDeckFixed(vector<Card> &deck)
-{
-    // Use a fixed seed so shuffle order never changes
-    mt19937 g(42); // you can pick any integer seed
-    shuffle(deck.begin(), deck.end(), g);
-}
-
-// sort hand by digit then suit
-bool cardCompare(Card &a, Card &b)
-{
-    return a.isLessThan(b);
-}
-
-// print hands (probably make it better)
-void printHands(vector<vector<Card>> &hands)
-{
-    for (int i = 0; i < 4; i++)
-    {
-        // Sort each player's hand
-        sort(hands[i].begin(), hands[i].end(), cardCompare);
-
-        cout << "Player " << i + 1 << ": ";
-
-        // Display the sorted cards
-        for (auto &c : hands[i])
-        {
-            cout << c.cardToString() << " ";
-        }
-
-        cout << "\n";
-    }
-}
-// dont need for final --------------------------------------------------------------------------------------------------
-
 int main()
 {
-    // initialise game deck
+    // set up
     vector<Card> deck = createDeck();
     shuffleDeck(deck);
-    vector<vector<Card>> hands = deal(deck); // vector of all hands
-
-    // how to get player and their hand. we are player 1 at index 0
+    vector<vector<Card>> hands = deal(deck);
     Player player1(hands[0]);
     player1.sortHand();
     player1.printHand();
-    int numPairs = player1.countPairs();
-    int numTriples = player1.countTriples();
-    int numFlushes = player1.countFlushes();
-    cout << "Pairs: " << numPairs << endl;
-    cout << "Triples: " << numTriples << endl;
-    cout << "Flushes: " << numFlushes << endl;
 
-    int numStraights = player1.countStraights();
-    cout << "Straights: " << numStraights << endl;
+    ComboSummary allCombos = player1.summary();
+    player1.printSummary(allCombos);
 
-    // printHands(hands);
+    // greedy order
+    vector<Card> greedyOrder = player1.greedyPlay();
+    player1.printGreedyPlay(greedyOrder);
+
     return 0;
 }

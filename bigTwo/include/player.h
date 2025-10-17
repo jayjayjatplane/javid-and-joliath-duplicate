@@ -6,8 +6,20 @@
 #include <string>
 #include <algorithm>
 #include <map>
+#include <set>
 
 #include "Card.h"
+
+struct ComboSummary
+{
+    std::vector<std::vector<Card>> singles;
+    std::vector<std::vector<Card>> pairs;
+    std::vector<std::vector<Card>> triples;
+    std::vector<std::vector<Card>> straights;
+    std::vector<std::vector<Card>> flushes;
+    std::vector<std::vector<Card>> fullHouses;
+    std::vector<std::vector<Card>> fourOfAKinds;
+};
 
 class Player
 {
@@ -28,6 +40,15 @@ public:
     void analyseHand(); // fill in rank/suit counts and find combos
     void clearHand();
 
+    // finds
+    std::vector<std::vector<Card>> findSingles();
+    std::vector<std::vector<Card>> findPairs();
+    std::vector<std::vector<Card>> findTriples();
+    std::vector<std::vector<Card>> findFourOfAKinds();
+    std::vector<std::vector<Card>> findStraights();
+    std::vector<std::vector<Card>> findFlushes();
+    std::vector<std::vector<Card>> findFullHouses();
+
     // counts
     int countPairs();
     int countTriples();
@@ -36,7 +57,12 @@ public:
 
     // output/display
     void printHand();
-    void printSummary();
+    ComboSummary summary();
+    void printSummary(ComboSummary &summaryData);
+
+    // greedy
+    std::vector<Card> greedyPlay();
+    void printGreedyPlay(std::vector<Card> &greedyOrder);
 
     // access
     const std::vector<Card> &getHand();

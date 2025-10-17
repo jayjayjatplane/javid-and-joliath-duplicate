@@ -26,6 +26,12 @@ public:
 
     // Simple comparison helper
     bool isLessThan(const Card &other);
+
+    // stuff
+    bool operator==(const Card &other) const
+    {
+        return digit == other.digit && suit == other.suit;
+    }
 };
 
 #endif
