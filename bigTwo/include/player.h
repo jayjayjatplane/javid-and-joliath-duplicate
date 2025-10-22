@@ -64,6 +64,13 @@ public:
     std::vector<Card> greedyPlay();
     void printGreedyPlay(std::vector<Card> &greedyOrder);
 
+    // dynamic programming
+    std::vector<Card> dpCoverFive();     // chooses five card sets to cover the most cards then appends leftovers
+    std::vector<Card> dpReduceSingle();  // chooses pairs and trips to cover the most cards then appends leftovers
+    std::vector<Card> dpMaxPairs();      // chooses the maximum number of pairs then appends leftovers
+    std::vector<Card> dpKeepQuads();     // chooses disjoint quads to cover the most cards then appends leftovers
+    std::vector<Card> dpStraightsOnly(); // chooses disjoint five card straights to cover the most cards then appends leftovers
+
     // access
     const std::vector<Card> &getHand();
     int getNumPairs();

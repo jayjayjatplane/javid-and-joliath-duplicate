@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <functional>
 
 #include "Player.h"
 #include "Card.h"
@@ -468,6 +469,295 @@ void Player::printGreedyPlay(std::vector<Card> &greedyOrder)
         std::cout << c.cardToString() << " ";
     }
     std::cout << std::endl;
+}
+
+// simple helper dp without bit operations that chooses disjoint combos to cover the most cards
+// all comments are lower case letters only
+static int dfsCoverSimple(
+    const std::vector<std::vector<int>> &combo_idx,
+    int hand_size,
+    std::vector<bool> &used_flag,
+    std::map<std::string, int> &memo_val,
+    std::map<std::string, int> &memo_pick)
+{
+    // build key string from used flags
+    std::string key_string = "";
+    {
+        key_string.reserve(hand_size);
+        for (int pos = 0; pos < hand_size; pos++)
+        {
+            if (used_flag[pos])
+            {
+                key_string.push_back('1');
+            }
+            else
+            {
+                key_string.push_back('0');
+            }
+        }
+    }
+
+    if (memo_val.count(key_string) > 0)
+    {
+        int cached_val = memo_val[key_string];
+        return cached_val;
+    }
+
+    int best_val = 0;
+    int best_pick = -1;
+
+    for (int combo_index = 0; combo_index < (int)combo_idx.size(); combo_index++)
+    {
+        bool fits_now = true;
+        for (int idx : combo_idx[combo_index])
+        {
+            if (used_flag[idx])
+            {
+                fits_now = false;
+                break;
+            }
+        }
+        if (!fits_now)
+        {
+            continue;
+        }
+
+        for (int idx : combo_idx[combo_index])
+        {
+            used_flag[idx] = true;
+        }
+
+        int combo_gain = (int)combo_idx[combo_index].size();
+        int next_val = dfsCoverSimple(combo_idx, hand_size, used_flag, memo_val, memo_pick);
+        int total_val = combo_gain + next_val;
+
+        if (total_val > best_val)
+        {
+            best_val = total_val;
+            best_pick = combo_index;
+        }
+
+        for (int idx : combo_idx[combo_index])
+        {
+            used_flag[idx] = false;
+        }
+    }
+
+    memo_val[key_string] = best_val;
+    memo_pick[key_string] = best_pick;
+    return best_val;
+}
+
+// simple helper dp without bit operations that chooses disjoint combos to cover the most cards
+// all comments are lower case letters only
+static std::vector<std::vector<Card>> pickMaxCoverSimple(
+    const std::vector<Card> &hand_list,
+    const std::vector<std::vector<Card>> &combo_list)
+{
+    int hand_size = (int)hand_list.size();
+
+    // map each combo to indices in the hand
+    std::vector<std::vector<int>> combo_idx;
+    {
+        std::vector<std::vector<int>> temp_idx;
+        for (const auto &one_combo : combo_list)
+        {
+            std::vector<int> idx_list;
+            for (const Card &one_card : one_combo)
+            {
+                int found_idx = -1;
+                for (int pos = 0; pos < hand_size; pos++)
+                {
+                    if (hand_list[pos] == one_card)
+                    {
+                        found_idx = pos;
+                        break;
+                    }
+                }
+                if (found_idx >= 0)
+                {
+                    idx_list.push_back(found_idx);
+                }
+            }
+            temp_idx.push_back(idx_list);
+        }
+        combo_idx = temp_idx;
+    }
+
+    // run dfs with memo
+    std::map<std::string, int> memo_val;
+    std::map<std::string, int> memo_pick;
+    std::vector<bool> used_flag(hand_size, false);
+    int start_val = dfsCoverSimple(combo_idx, hand_size, used_flag, memo_val, memo_pick);
+    (void)start_val; // quiet unused warning if any
+
+    // reconstruct picks
+    std::vector<std::vector<Card>> pick_list;
+    while (true)
+    {
+        std::string key_string = "";
+        {
+            key_string.reserve(hand_size);
+            for (int pos = 0; pos < hand_size; pos++)
+            {
+                if (used_flag[pos])
+                {
+                    key_string.push_back('1');
+                }
+                else
+                {
+                    key_string.push_back('0');
+                }
+            }
+        }
+
+        if (memo_pick.count(key_string) == 0)
+        {
+            break;
+        }
+        int take_index = memo_pick[key_string];
+        if (take_index < 0)
+        {
+            break;
+        }
+
+        std::vector<Card> chosen_combo;
+        for (int idx : combo_idx[take_index])
+        {
+            chosen_combo.push_back(hand_list[idx]);
+        }
+        pick_list.push_back(chosen_combo);
+
+        for (int idx : combo_idx[take_index])
+        {
+            used_flag[idx] = true;
+        }
+    }
+
+    return pick_list;
+}
+
+static std::vector<Card> flattenWithLeftover(
+    const std::vector<Card> &hand_list,
+    const std::vector<std::vector<Card>> &pick_list)
+{
+    std::vector<Card> out_list;
+    std::vector<Card> used_list;
+
+    for (const auto &one_combo : pick_list)
+    {
+        for (const Card &one_card : one_combo)
+        {
+            out_list.push_back(one_card);
+            used_list.push_back(one_card);
+        }
+    }
+
+    for (const Card &one_card : hand_list)
+    {
+        bool already_used = false;
+        for (const Card &seen_card : used_list)
+        {
+            if (seen_card == one_card)
+            {
+                already_used = true;
+                break;
+            }
+        }
+        if (!already_used)
+        {
+            out_list.push_back(one_card);
+        }
+    }
+
+    return out_list;
+}
+
+std::vector<Card> Player::dpCoverFive()
+{
+    ComboSummary combo_sum = summary();
+
+    std::vector<std::vector<Card>> five_list;
+    {
+        std::vector<std::vector<Card>> copy_list = combo_sum.straights;
+        for (const auto &group_item : copy_list)
+        {
+            five_list.push_back(group_item);
+        }
+    }
+    {
+        std::vector<std::vector<Card>> copy_list = combo_sum.flushes;
+        for (const auto &group_item : copy_list)
+        {
+            five_list.push_back(group_item);
+        }
+    }
+    {
+        std::vector<std::vector<Card>> copy_list = combo_sum.fullHouses;
+        for (const auto &group_item : copy_list)
+        {
+            five_list.push_back(group_item);
+        }
+    }
+
+    std::vector<std::vector<Card>> chosen_list = pickMaxCoverSimple(hand, five_list);
+    std::vector<Card> flat_list = flattenWithLeftover(hand, chosen_list);
+    return flat_list;
+}
+
+std::vector<Card> Player::dpReduceSingle()
+{
+    ComboSummary combo_sum = summary();
+
+    std::vector<std::vector<Card>> set_list;
+    {
+        std::vector<std::vector<Card>> copy_list = combo_sum.triples;
+        for (const auto &group_item : copy_list)
+        {
+            set_list.push_back(group_item);
+        }
+    }
+    {
+        std::vector<std::vector<Card>> copy_list = combo_sum.pairs;
+        for (const auto &group_item : copy_list)
+        {
+            set_list.push_back(group_item);
+        }
+    }
+
+    std::vector<std::vector<Card>> chosen_list = pickMaxCoverSimple(hand, set_list);
+    std::vector<Card> flat_list = flattenWithLeftover(hand, chosen_list);
+    return flat_list;
+}
+
+std::vector<Card> Player::dpMaxPairs()
+{
+    ComboSummary combo_sum = summary();
+
+    std::vector<std::vector<Card>> pair_list = combo_sum.pairs;
+    std::vector<std::vector<Card>> chosen_list = pickMaxCoverSimple(hand, pair_list);
+    std::vector<Card> flat_list = flattenWithLeftover(hand, chosen_list);
+    return flat_list;
+}
+
+std::vector<Card> Player::dpKeepQuads()
+{
+    ComboSummary combo_sum = summary();
+
+    std::vector<std::vector<Card>> quad_list = combo_sum.fourOfAKinds;
+    std::vector<std::vector<Card>> chosen_list = pickMaxCoverSimple(hand, quad_list);
+    std::vector<Card> flat_list = flattenWithLeftover(hand, chosen_list);
+    return flat_list;
+}
+
+std::vector<Card> Player::dpStraightsOnly()
+{
+    ComboSummary combo_sum = summary();
+
+    std::vector<std::vector<Card>> straight_list = combo_sum.straights;
+    std::vector<std::vector<Card>> chosen_list = pickMaxCoverSimple(hand, straight_list);
+    std::vector<Card> flat_list = flattenWithLeftover(hand, chosen_list);
+    return flat_list;
 }
 
 // accsess
