@@ -37,3 +37,4 @@ Each combination is ranked according to Big 2 strength (based on card values and
 The strongest valid combination is selected and returned with the rest of the hand in order of how you should play. 
 
 How to run:
+g++ bigTwo/src/*.cpp -IbigTwo/include -o run
